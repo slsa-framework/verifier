@@ -7,6 +7,13 @@ Sigstore bundles, verifies their signatures when asked to, evaluates the
 SLSA controls for the requested track and level, and can emit a VSA from the
 result.
 
+> **Which `slsa-verifier` is installed?** This project and the archived
+> [slsa-framework/slsa-verifier](https://github.com/slsa-framework/slsa-verifier)
+> project use the same binary name but have different command-line interfaces.
+> Run `slsa-verifier build --help` to identify this project's CLI. Recipes
+> that use `slsa-verifier verify-artifact` and `--source-uri` are for the
+> archived CLI and won't work unchanged here.
+
 ```bash
 # Verify build provenance
 slsa-verifier build  --require-signatures --signer <spec> --level 3 provenance.sigstore.json
