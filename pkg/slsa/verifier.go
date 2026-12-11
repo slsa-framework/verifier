@@ -156,6 +156,7 @@ func (v *Verifier) verify(ctx context.Context, statement attestation.Statement, 
 
 	// Layer 5: select and run buildType controls (optional).
 	var buildTypeResults []*ControlResult
+	var ranBuildType, ranUser []*controls.Control
 	if vopts.RunBuildTypeControls {
 		btCtrls := v.impl.SelectBuildTypeControls(vopts, v.Options.Catalog, statement)
 		// A buildType the catalog knows, with no expectation stated for
@@ -164,6 +165,7 @@ func (v *Verifier) verify(ctx context.Context, statement attestation.Statement, 
 		if err != nil {
 			return nil, err
 		}
+		ranBuildType = run
 		buildTypeResults, err = v.impl.RunControls(ctx, vopts, run, statement)
 		if err != nil {
 			return nil, fmt.Errorf("running buildType controls: %w", err)
@@ -175,11 +177,15 @@ func (v *Verifier) verify(ctx context.Context, statement attestation.Statement, 
 	var userResults []*ControlResult
 	if vopts.RunUserControls {
 		userCtrls := v.impl.SelectUserControls(vopts)
+		ranUser = userCtrls
 		userResults, err = v.impl.RunControls(ctx, vopts, userCtrls, statement)
 		if err != nil {
 			return nil, fmt.Errorf("running user controls: %w", err)
 		}
 	}
+
+	// A parameter no control consumed is said out loud, not dropped.
+	notice = joinMessages(notice, unusedParamsNotice(vopts, statement, coreCtrls, ranBuildType, ranUser))
 
 	// Layer 7: compute the final result.
 	result, err := v.impl.ComputeResult(vopts, coreResults, buildTypeResults, userResults)
