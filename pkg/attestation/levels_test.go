@@ -26,6 +26,8 @@ func TestParseLevel(t *testing.T) {
 		{"", "", 0, false},
 		{"SLSA_BUILD_LEVEL_three", "", 0, false},
 		{"SLSA_BUILD_LEVEL_", "", 0, false},
+		{"SLSA_BUILD_LEVEL_-1", "", 0, false},
+		{"SLSA_BUILD_LEVEL_+2", "", 0, false},
 	}
 	for _, tc := range tests {
 		p, n, ok := parseLevel(tc.in)
@@ -62,6 +64,8 @@ func TestMatchesLevelAtOrAbove(t *testing.T) {
 		// Mixed canonical/freeform: exact-only.
 		{"SLSA_BUILD_LEVEL_3", "FREEFORM", false},
 		{"FREEFORM", "SLSA_BUILD_LEVEL_3", false},
+		{"SLSA_BUILD_LEVEL_-1", "SLSA_BUILD_LEVEL_0", false},
+		{"SLSA_BUILD_LEVEL_2", "SLSA_BUILD_LEVEL_+2", false},
 	}
 	for _, tc := range tests {
 		got := matchesLevel(tc.want, tc.observed)

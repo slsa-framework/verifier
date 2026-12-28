@@ -30,7 +30,16 @@ func parseLevel(s string) (prefix string, n int, ok bool) {
 	if idx < 0 {
 		return "", 0, false
 	}
-	num, err := strconv.Atoi(s[idx+len(levelAnchor):])
+	raw := s[idx+len(levelAnchor):]
+	if raw == "" {
+		return "", 0, false
+	}
+	for i := range len(raw) {
+		if raw[i] < '0' || raw[i] > '9' {
+			return "", 0, false
+		}
+	}
+	num, err := strconv.Atoi(raw)
 	if err != nil {
 		return "", 0, false
 	}
